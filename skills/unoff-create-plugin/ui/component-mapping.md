@@ -245,7 +245,7 @@ When you need to understand what a `<SortableList>` looks like in design:
 
 ### 3. Via Figma MCP
 
-When the Figma MCP is active (server: `http://127.0.0.1:3845/mcp`), use `get_design_context` to extract component instances from a spec frame. The `name` attribute on each `<instance>` matches the Figma library name in the table above.
+When a Figma MCP server is connected to the session, use `get_design_context` to extract component instances from a spec frame. The `name` attribute on each `<instance>` matches the Figma library name in the table above.
 
 ```
 <instance name="Button" ...>

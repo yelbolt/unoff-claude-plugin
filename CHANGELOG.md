@@ -17,7 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - `agents/*.md` — `layers:` moved out of the frontmatter into `agents/layers.json`, so every agent frontmatter sticks to the keys Claude Code defines (the plugin directory refuses keys outside its allowed list)
-- `skills/unoff-create-plugin` — resynced from `yelbolt/unoff-skills`: the non-standard `platform:` and `metadata:` frontmatter keys are dropped from the detail files (their content already lives in each file's body)
+- `skills/unoff-create-plugin` — resynced from `yelbolt/unoff-skills`: the non-standard `platform:` and `metadata:` frontmatter keys are dropped from the detail files (their content already lives in each file's body). The Penpot workflow also no longer tells the user to launch the Penpot MCP server or register it with `claude mcp add` (it points to Penpot's own setup guide instead), and `implement-design.md` / `component-mapping.md` drop the local Figma and Penpot MCP addresses: the plugin directory refuses plugin text that adds an MCP server the plugin does not declare
+- `README.md`, `agents/README.md` — the `npx skills add` commands are replaced with a pointer to the skills.sh install instructions, so the directory no longer flags them as download-and-run commands
 
 ### Removed
 

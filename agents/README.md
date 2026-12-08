@@ -98,10 +98,5 @@ rules file each one already reads.
 
 Edit the files here, then propagate:
 
-```bash
-# Claude Code plugin
-npx skills add yelbolt/unoff-skills
-
-# A plugin project
-unoff add agents
-```
+- **Claude Code plugin** — re-vendor the library with the skills CLI, as described in the repository README.
+- **A plugin project** — run the `add agents` command of `@unoff/cli`.

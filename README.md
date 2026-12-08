@@ -51,12 +51,8 @@ Skills are sourced from [skills.sh](https://skills.sh) and vendored into `skills
 
 The same library can be pulled into an unoff plugin project on its own, for a different agent or a pinned copy in the repo:
 
-```bash
-unoff add skills                      # git submodule, via @unoff/cli
-npx skills add yelbolt/unoff-skills   # skills.sh, any agent
-```
-
-`unoff add skills` tracks the library as a git submodule you update with `git submodule update --remote` — best when you want the version pinned in your project's history. `npx skills add` copies the files and installs into every detected agent directory (`.claude/`, `.cursor/`, …) — best for quick, agent-agnostic use.
+- **`@unoff/cli`** — its `add skills` command tracks the library as a git submodule you update with `git submodule update --remote`. Best when you want the version pinned in your project's history.
+- **[skills.sh](https://skills.sh)** — add the `yelbolt/unoff-skills` source with the skills CLI, following the install instructions on skills.sh. It copies the files into every detected agent directory (`.claude/`, `.cursor/`, …). Best for quick, agent-agnostic use.
 
 ## Development
 
@@ -66,10 +62,10 @@ cd unoff-claude-plugin
 claude plugin validate .
 ```
 
-To refresh the vendored skills from source:
+To refresh the vendored skills from source, use the skills CLI (see [skills.sh](https://skills.sh) for how to run it) to add the `unoff-create-plugin` skill from `yelbolt/unoff-skills` in copy mode, then move it into place:
 
 ```bash
-npx skills add yelbolt/unoff-skills -s unoff-create-plugin -y --copy
+rm -rf skills/unoff-create-plugin
 mv .claude/skills/unoff-create-plugin skills/unoff-create-plugin
 rm -rf .agents .claude .kiro
 ```

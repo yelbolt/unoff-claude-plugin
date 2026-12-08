@@ -9,9 +9,7 @@ Entry point: [implement-design.md](../implement-design.md) for workflow-agnostic
 
 ## Prerequisites
 
-- Penpot MCP server running: `npx -y @penpot/mcp@latest`
-- Plugin connected via WebSocket (plugin must be open in Penpot on port 4402)
-- MCP HTTP endpoint: `http://localhost:4401/mcp` — for Claude Code: `claude mcp add penpot -t http http://localhost:4401/mcp`
+- A Penpot MCP server already connected to the session, with its companion plugin open in Penpot. This skill does not install or configure it: the user sets it up by following Penpot's own guide ([Penpot MCP Server](https://github.com/penpot/penpot/tree/develop/mcp)). If no Penpot MCP tools are available, stop and ask the user to connect one.
 - User has the target frame/component **selected** in Penpot
 
 ## How It Works

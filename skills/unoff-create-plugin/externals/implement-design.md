@@ -13,7 +13,7 @@ Workflow-agnostic rules and component mapping for turning a design spec into cod
 |---|---|---|
 | MCP approach | Predefined tools (`get_design_context`, `get_metadata`, `get_screenshot`) | Arbitrary code execution against `penpot.selection` |
 | Input | URL (`figma.com/design/:fileKey/...?node-id=`) | Selection in Penpot (no URL parsing) |
-| Connection | Remote or desktop app | WebSocket to running plugin (`http://localhost:4401/mcp`) |
+| Connection | Remote or desktop app | Penpot MCP server talking to its plugin open in Penpot |
 | Annotations | `data-*-annotations` attributes in output | Not available — rely on visual inspection |
 | Asset serving | `localhost` URLs from MCP server | Via plugin code execution |
 
