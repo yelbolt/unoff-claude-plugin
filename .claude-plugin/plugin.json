@@ -14,6 +14,7 @@
   "supportUrl": "https://uno.ylb.lt/support",
   "privacyPolicyUrl": "https://uno.ylb.lt/privacy",
   "termsOfServiceUrl": "https://uno.ylb.lt/terms",
+  "icon": "./icon.png",
   "license": "MPL-2.0",
   "keywords": [
     "unoff",
