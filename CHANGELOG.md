@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- `.claude-plugin/icon.png` — plugin icon for the marketplace listing
+- Plugin artwork for the marketplace listing
 - `.claude-plugin/plugin.json` — `documentationUrl`, `supportUrl`, `privacyPolicyUrl` and `termsOfServiceUrl` listing metadata
 - `agents/README.md` — YAML frontmatter with a `description`, to satisfy the plugin validator
 - `agents/layers.json` — the architecture layers each agent owns, keyed by agent name; replaces the `layers:` frontmatter key
