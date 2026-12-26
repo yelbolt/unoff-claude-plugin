@@ -200,73 +200,9 @@ Child services/contexts receive everything they need via spread.
 
 ## Static Features Pattern
 
-Each component that needs feature gating defines a `static features` method:
-
-```typescript
-class App extends Component<AppProps, AppState> {
-  static features = (
-    planStatus: PlanStatus,
-    config: ConfigContextType,
-    service: Service,
-    editor: Editor
-  ) => ({
-    MY_SERVICE: new FeatureStatus({
-      features: config.features,
-      featureName: 'MY_SERVICE',
-      planStatus,
-      currentService: service,
-      currentEditor: editor,
-    }),
-    USER_CONSENT: new FeatureStatus({
-      features: config.features,
-      featureName: 'USER_CONSENT',
-      planStatus,
-      currentService: service,
-      currentEditor: editor,
-    }),
-    SHORTCUTS: new FeatureStatus({
-      features: config.features,
-      featureName: 'SHORTCUTS',
-      planStatus,
-      currentService: service,
-      currentEditor: editor,
-    }),
-    // ...more features
-  })
-
-  // Declared right after `static features`, right before `constructor`.
-  private get features() {
-    return App.features(
-      this.state.planStatus,
-      this.props.config,
-      this.state.service,
-      this.state.editor
-    )
-  }
-
-  render() {
-    return (
-      <Feature
-        isActive={
-          this.features.MY_SERVICE.isActive() && this.state.service === 'MY_SERVICE'
-        }
-      >
-        <MyService {...this.props} {...this.state} />
-      </Feature>
-    )
-  }
-}
-```
-
-### Why Static?
-
-- Called without a component instance
-- Can be invoked from render without creating `this` binding issues
-- Accepts current runtime values as parameters (not stale closures)
-
-### Always Read It Through `this.features`
-
-Never call `ComponentName.features(planStatus, config, service, editor)` directly at a JSX usage site — always add the `private get features()` getter shown above and read `this.features.FEATURE_NAME` instead. One component often checks the same or several feature names in more than one place (`isActive`/`isBlocked`/`isNew` on the same entry, or the same entry in a `Menu` option and in `render()`); repeating the 4-argument call at each site is what the getter exists to eliminate. It also means a call site never needs to know whether the args come from `this.props` or `this.state` (see `App.tsx` above, which reads from state) — that detail lives in exactly one place.
+A component that gates features declares a `static features` method and a
+`private get features()` getter, then reads `this.features.X` everywhere. The full
+pattern is in [feature-flags.md](../config/feature-flags.md).
 
 ## Preact Event Handling — `e.currentTarget` Not `e.target`
 
@@ -459,88 +395,10 @@ this.props.onReOpenAbout({ modalContext: 'ABOUT' })
 
 ## Best Practices
 
-### 1. Import from Preact Directly
-
-```typescript
-// ✅ Import from preact/compat (runtime) or preact (types)
-import { PureComponent, Component, createPortal } from 'preact/compat'
-import type { ComponentType } from 'preact'
-
-// ❌ Never import React — even though the alias resolves it at build time
-import React from 'react'
-import { PureComponent } from 'react'
-```
-
-The build-level alias (`react` → `preact/compat`) exists for third-party libraries only. Application code must import from Preact directly.
-
-### 3. Use PureComponent by Default
-
-```typescript
-// ✅ PureComponent for automatic shallow comparison
-class MyComponent extends PureComponent<Props, State> { ... }
-
-// ❌ Component for simple cases (unnecessary re-renders)
-class MyComponent extends Component<Props, State> { ... }
-```
-
-### 4. Arrow Functions for Handlers
-
-```typescript
-// ✅ Arrow functions are auto-bound
-handleClick = () => {
-  this.setState({ clicked: true })
-}
-
-// ❌ Regular methods need manual binding
-handleClick() {
-  this.setState({ clicked: true })  // 'this' may be undefined
-}
-```
-
-### 5. HOC Composition Order
-
-```typescript
-// ✅ WithTranslation outermost, WithConfig innermost
-export default WithTranslation(WithConfig(MyComponent))
-
-// This ensures config is available when translation function is injected
-```
-
-### 6. Spread Props for Child Passing
-
-```typescript
-// ✅ Spread both props and state for child components
-<MyService {...this.props} {...this.state} />
-
-// ❌ Manually passing every prop
-<MyService
-  config={this.props.config}
-  t={this.props.t}
-  service={this.state.service}
-  planStatus={this.state.planStatus}
-  // ... 15 more props
-/>
-```
-
-### 7. Use Feature Component for Gating
-
-```typescript
-// ✅ Feature component + FeatureStatus
-<Feature isActive={this.features.MY_FEATURE.isActive()}>
-  <ExpensiveComponent />
-</Feature>
-
-// ❌ Raw conditional without Feature
-{someCondition && <ExpensiveComponent />}
-```
-
-### 8. Clean Up in componentWillUnmount
-
-```typescript
-// ✅ Remove all listeners and subscriptions
-componentWillUnmount = () => {
-  window.removeEventListener('platformMessage', this.handleMessage as EventListener)
-  window.removeEventListener('resize', this.handleResize)
-  if (this.unsubscribeStore) this.unsubscribeStore()
-}
-```
+✅ Import from `preact/compat` (runtime) or `preact` (types), never from `react`  
+✅ Extend `PureComponent` by default, `Component` only for `App.tsx`  
+✅ Write handlers as arrow functions, so `this` is bound  
+✅ Export as `WithTranslation(WithConfig(MyComponent))`  
+✅ Spread `{...this.props} {...this.state}` to children instead of passing each prop  
+✅ Gate with the `Feature` component, not with a raw `&&` condition  
+✅ Remove every listener and subscription in `componentWillUnmount`

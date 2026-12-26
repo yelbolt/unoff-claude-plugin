@@ -482,66 +482,7 @@ Editor type is detected at runtime via `checkEditor()` bridge function and store
 
 ## Best Practices
 
-### 1. Use Static Features Pattern + the `features` Getter
-
-```typescript
-// ✅ Static method with runtime parameters, exposed via a private getter
-static features = (planStatus, config, service, editor) => ({
-  MY_FEATURE: new FeatureStatus({ ... }),
-})
-
-private get features() {
-  return MyComponent.features(
-    this.props.planStatus,
-    this.props.config,
-    this.props.service,
-    this.props.editor
-  )
-}
-
-// ❌ Creating FeatureStatus in render directly
-render() {
-  const status = new FeatureStatus({ ... }) // Creates new object every render
-}
-
-// ❌ Repeating the static call inline at every usage site instead of `this.features`
-render() {
-  return <Feature isActive={MyComponent.features(this.props.planStatus, this.props.config, this.props.service, this.props.editor).MY_FEATURE.isActive()} />
-}
-```
-
-### 2. Check isActive Before Rendering
-
-```typescript
-// ✅ Feature wrapper prevents rendering
-<Feature isActive={this.features.MY_FEATURE.isActive()}>
-  <ExpensiveComponent />
-</Feature>
-
-// ❌ Rendering then hiding with CSS
-<div style={{ display: this.features.MY_FEATURE.isActive() ? 'block' : 'none' }}>
-  <ExpensiveComponent />
-</div>
-```
-
-### 3. Always Implement onUnblock
-
-```typescript
-// ✅ Provide upgrade path for blocked features
-<Button
-  isBlocked={this.features.MY_FEATURE.isBlocked()}
-  onUnblock={() => {
-    sendPluginMessage({ pluginMessage: { type: 'GET_PRO' } }, '*')
-  }}
-/>
-```
-
-### 4. Set Editor Availability Thoughtfully
-
-```typescript
-// ✅ Restrict features that don't make sense in Dev Mode
-availabilityForEditors: ['figma', 'penpot', 'sketch', 'framer', 'buzz'],
-
-// ❌ Making everything available everywhere without considering the context
-availabilityForEditors: ['figma', 'figjam', 'dev', 'dev_vscode', ...],
-```
+✅ Read feature status through `this.features`, never a new `FeatureStatus` in `render()`  
+✅ Wrap gated UI in `Feature`, so it is not rendered at all. Don't hide it with CSS  
+✅ Always give a blocked control an `onUnblock` that sends `GET_PRO`  
+✅ Limit `availabilityForEditors` to where the feature makes sense, e.g. leave out Dev Mode for editing actions

@@ -9,13 +9,6 @@ description: Error handling patterns for Canvas (try/catch in action map — Fig
 
 The plugin uses a layered error handling strategy across its three architecture layers. The Canvas side uses try/catch with action maps. The UI side combines Sentry for production monitoring with a dev logger fallback, Promise-based `.catch()` chains for async operations, and user-facing notification messages for recoverable errors.
 
-## When to Use
-
-- Adding error handling to new features
-- Integrating with Sentry for production monitoring
-- Understanding the notification system for user-facing errors
-- Debugging issues across Canvas↔UI boundary
-
 ## Error Handling Layers
 
 ```
@@ -240,49 +233,14 @@ if (!editor) throw new Error('Editor not set')
 
 ### Production Initialization
 
-```typescript
-// src/app/index.tsx
-if (
-  globalConfig.env.isSentryEnabled &&
-  !globalConfig.env.isDev &&
-  sentryDsn !== undefined
-) {
-  Sentry.init({
-    dsn: sentryDsn,
-    environment: 'production',
-    initialScope: {
-      tags: {
-        platform: globalConfig.env.platform,
-        version: globalConfig.versions.pluginVersion,
-      },
-    },
-    integrations: [
-      Sentry.browserTracingIntegration(),
-      Sentry.replayIntegration(),
-      Sentry.feedbackIntegration({
-        colorScheme: 'system',
-        autoInject: false,
-      }),
-    ],
-    attachStacktrace: true,
-    normalizeDepth: 15,
-    maxValueLength: 5000,
-    maxBreadcrumbs: 150,
-    tracesSampleRate: 1.0,
-    replaysSessionSampleRate: 0,
-    replaysOnErrorSampleRate: 1.0,
-    release: globalConfig.versions.pluginVersion,
-  })
+Sentry is initialized in `src/app/index.tsx` when `isSentryEnabled` is on, the
+build is not a dev build, and a DSN is set. The full code is in
+[app-bootstrap.md](./app-bootstrap.md). What matters for error handling:
 
-  initSentry(Sentry)
-}
-```
-
-Key configuration:
 - **Session replay on error only** (`replaysOnErrorSampleRate: 1.0`, `replaysSessionSampleRate: 0`)
-- **Full tracing** (`tracesSampleRate: 1.0`)
-- **Feedback widget** — manual trigger, not auto-injected
-- **Platform and version tags** for filtering in Sentry dashboard
+- **Full tracing** (`tracesSampleRate: 1.0`), with `attachStacktrace: true`
+- **Feedback widget**: triggered manually, never auto-injected
+- **`platform` and `version` tags** for filtering in the Sentry dashboard
 
 ### Development Logger
 
@@ -380,58 +338,6 @@ This triggers the Canvas-side `POST_MESSAGE` handler which calls `figma.notify()
 | `ERROR` | Operation failed | API call failed, validation error |
 | `WARNING` | Degraded state | Trial expiring, credits low |
 | `INFO` | Informational | Status updates |
-
-## Error Handling Patterns Summary
-
-### Pattern 1: Action Map + try/catch
-
-Used in both Canvas (`loadUI.ts`) and UI (`App.tsx`) for message handling:
-
-```typescript
-const actions = { ACTION_A: () => ..., DEFAULT: () => null }
-try {
-  return actions[path.type ?? 'DEFAULT']?.()
-} catch (error) {
-  console.error(error)
-  return actions['DEFAULT']?.()
-}
-```
-
-### Pattern 2: Promise chain + user notification
-
-Used in all external service interactions:
-
-```typescript
-someAsyncFunction(params)
-  .then((result) => {
-    // Update state
-    // Send SUCCESS notification
-  })
-  .catch((error) => {
-    console.error(error)
-    // Send ERROR notification
-  })
-```
-
-### Pattern 3: Guard + throw
-
-Used at service boundaries for missing prerequisites:
-
-```typescript
-if (!supabase) throw new Error('Supabase client is not initialized')
-```
-
-### Pattern 4: Conditional service init
-
-Services are only initialized when enabled:
-
-```typescript
-if (globalConfig.env.isSentryEnabled && !globalConfig.env.isDev && sentryDsn !== undefined) {
-  Sentry.init({ ... })
-} else {
-  // Dev logger fallback
-}
-```
 
 ## Best Practices
 

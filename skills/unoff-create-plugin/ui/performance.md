@@ -9,14 +9,6 @@ description: Performance patterns including PureComponent render optimization, F
 
 The plugin optimizes performance through several patterns: `PureComponent` for shallow-comparison render avoidance, conditional service initialization, the `Feature` component for DOM removal (not hiding), sequential async chains to avoid race conditions, Vite's single-file inlining for zero network requests at runtime, and platform-specific CSS stripping. This document catalogs all performance patterns present in the template.
 
-## When to Use
-
-- Understanding why certain architectural decisions were made
-- Adding new components and ensuring they don't cause unnecessary re-renders
-- Optimizing heavy operations
-- Debugging performance issues
-- Working with external service initialization
-
 ## Render Optimization
 
 ### PureComponent
@@ -100,161 +92,29 @@ componentWillUnmount = () => {
 }
 ```
 
-### First-Subscription Skip
-
-The `App` component skips the first credit count subscription to avoid a redundant re-render on mount:
-
-```typescript
-private isFirstCreditCountSubscription = true
-
-this.subscribeCreditCount = $creditsCount.subscribe((value) => {
-  if (this.isFirstCreditCountSubscription) {
-    this.isFirstCreditCountSubscription = false
-    return  // Skip initial value emission
-  }
-  // ...setState only on subsequent changes
-})
-```
-
 ### Dual Update Pattern
 
-When Nanostores updates need to persist to Figma Client Storage, both happen in the same subscription:
-
-```typescript
-this.subscribeCreditCount = $creditsCount.subscribe((value) => {
-  // ...skip first
-  this.setState({ creditsCount: adjustedValue })
-
-  sendPluginMessage({
-    pluginMessage: {
-      type: 'SET_ITEMS',
-      items: [{ key: 'credits_count', value: adjustedValue }],
-    },
-    pluginId: this.props.config.env.pluginId,
-  }, this.props.config.urls.platformUrl)
-})
-```
-
-Single subscription → setState + persist. No extra watchers or middleware.
+One subscription both updates the state and persists to Canvas storage, and skips
+the first emission to avoid a redundant render on mount. See
+[state-management.md](./state-management.md).
 
 ## Build-Time Optimization
 
-### Single-File Output (viteSingleFile)
+Covered in [vite-build.md](../config/vite-build.md). In short:
 
-All UI assets are inlined into one HTML file:
-
-```
-dist/index.html  ← contains all JS + CSS inlined
-dist/plugin.js   ← IIFE Canvas bundle
-```
-
-Benefits:
-- **Zero network requests** — the UI loads from a single embedded HTML string
-- **No asset loading latency** — CSS, JS, images (≤small size) are inlined
-- **No CORS issues** — everything is same-origin within the iframe
-
-### Platform CSS Stripping
-
-The `excludeUnwantedCssPlugin` removes CSS for non-target platforms at build time:
-
-```typescript
-// Strips penpot-colors, sketch-colors, etc. when building for Figma
-const excludePattern =
-  /figma-colors|penpot-colors|penpot-types|sketch-colors|sketch-types\.css$/
-```
-
-This prevents shipping unused CSS for Penpot/Sketch/Framer, reducing bundle size.
-
-### IIFE Canvas Build
-
-The Canvas code is built as IIFE (Immediately Invoked Function Expression):
-
-```typescript
-lib: {
-  entry: './src/index.ts',
-  name: 'FigmaPlugin',
-  fileName: () => 'plugin.js',
-  formats: ['iife'],
-}
-```
-
-IIFE avoids module system overhead in Figma's sandbox. The entire Canvas code is a single self-executing function.
-
-### Tree Shaking
-
-With `build.target: 'es2015'` and ESModule source code:
-- Vite/Rollup eliminates unused exports
-- Dead code from unoff-ui/unoff-utils is stripped if not imported
-
-### Source Map Management
-
-```typescript
-sourcemap: true,                          // Always generate
-filesToDeleteAfterUpload: '**/*.map',     // Delete after Sentry upload
-```
-
-Source maps are generated for debugging but never shipped to users in production.
+- **Single-file UI** (`viteSingleFile`): JS and CSS are inlined in `index.html`, so the UI makes no asset request
+- **IIFE Canvas bundle**: one self-executing `plugin.js`, no module system in the sandbox
+- **Platform CSS stripping** (`excludeUnwantedCssPlugin`): the other platforms' styles are not shipped
+- **Tree shaking**: only the `@unoff/ui` and `@unoff/utils` exports you import are bundled
+- **Source maps** are generated, uploaded to Sentry, then deleted from the output
 
 ## Service Initialization Performance
 
-### Conditional Initialization
-
-Each external service is only initialized when enabled:
-
-```typescript
-// Only init Mixpanel if enabled and token exists
-if (globalConfig.env.isMixpanelEnabled && mixpanelToken !== undefined) {
-  mixpanel.init(mixpanelToken, { /* config */ })
-  initMixpanel(mixpanel)
-}
-
-// Only init Sentry if enabled, not dev, and DSN exists
-if (globalConfig.env.isSentryEnabled && !globalConfig.env.isDev && sentryDsn !== undefined) {
-  Sentry.init({ /* config */ })
-  initSentry(Sentry)
-}
-
-// Only init Supabase if enabled and key exists
-if (globalConfig.env.isSupabaseEnabled && supabaseAnonKey !== undefined)
-  initSupabase(globalConfig.urls.databaseUrl, supabaseAnonKey)
-```
-
-In development, Sentry is replaced with a lightweight dev logger (no SDK overhead):
-
-```typescript
-const devLogger = {
-  captureException: (error: Error) => console.error(error),
-  captureMessage: (message: string) => console.info(message),
-}
-```
-
-### Singleton Pattern
-
-All services use module-level singletons to avoid re-initialization:
-
-```typescript
-// Only created once
-let supabaseInstance: SupabaseClient | null = null
-
-export const initSupabase = (url: string, key: string) => {
-  if (!supabaseInstance) supabaseInstance = createClient(url, key)
-  return supabaseInstance
-}
-
-export const getSupabase = () => supabaseInstance
-```
-
-### Sentry Sampling
-
-```typescript
-Sentry.init({
-  tracesSampleRate: 1.0,               // Trace all transactions
-  replaysSessionSampleRate: 0,          // Don't record normal sessions
-  replaysOnErrorSampleRate: 1.0,        // Record replay only on error
-})
-```
-
-Session replay only activates on errors — no recording overhead during normal usage.
+Each service is initialized only when its config flag is on and its key exists,
+and is kept as a module-level singleton. In development a console logger replaces
+the Sentry SDK. Session replay records on error only. See
+[external-services.md](./external-services.md) and
+[app-bootstrap.md](./app-bootstrap.md).
 
 ## Canvas-Side Performance
 
@@ -318,26 +178,8 @@ constructor(props: MyFirstContextProps) {
 
 ### Static Features Pattern
 
-Feature status checks are declared as a static method, computed at call sites rather than stored in state:
-
-```typescript
-static features = (planStatus, config, service, editor) => ({
-  MY_FEATURE: new FeatureStatus({ ... }),
-})
-
-// Single access point, declared right before the constructor.
-// JSX reads `this.features.X` — never calls the static method inline.
-private get features() {
-  return MyComponent.features(
-    this.props.planStatus,
-    this.props.config,
-    this.props.service,
-    this.props.editor
-  )
-}
-```
-
-Called only in JSX where needed, through `this.features` — not recomputed on every render of the full component, and not duplicated across every usage site in the component.
+Feature checks are computed where they are read, through `this.features`, and are
+never stored in state. See [feature-flags.md](../config/feature-flags.md).
 
 ### Loading State
 
@@ -374,24 +216,6 @@ onRelease = () => (window.onmousemove = null)
 ```
 
 This ensures only one mousemove handler is active at a time and is automatically cleaned up.
-
-## Summary Table
-
-| Pattern | Location | Impact |
-|---|---|---|
-| PureComponent | All components except App | Prevents unnecessary re-renders |
-| Feature component | Throughout UI | Removes inactive DOM entirely |
-| viteSingleFile | Build config | Zero network requests at runtime |
-| CSS platform stripping | Vite plugin | Smaller bundle for each platform |
-| IIFE Canvas build | Build config | No module system overhead |
-| Conditional service init | index.tsx | No SDK overhead for disabled services |
-| Service singletons | external/ | One instance per service |
-| Sentry replay on error only | index.tsx | No recording during normal use |
-| Sequential LOAD_DATA chain | loadUI.ts | Predictable init, no message flooding |
-| dynamic-page access | manifest.json | Only current page loaded |
-| Constructor computations | All contexts | Heavy work outside render() |
-| First-subscription skip | App.tsx | Avoids redundant initial re-render |
-| Loading spinner gate | App.tsx | No rendering before data ready |
 
 ## Best Practices
 
