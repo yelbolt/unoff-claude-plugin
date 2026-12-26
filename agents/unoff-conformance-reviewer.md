@@ -20,9 +20,7 @@ Do not ask questions. Review what is in front of you and state assumptions expli
 Get the diff, then run **only** the sections whose layer it touches. Running
 checks against untouched layers wastes the budget and produces noise.
 
-```bash
-git diff --name-only HEAD   # or the caller-supplied range
-```
+List the files changed since the last commit, or in the range the caller gave.
 
 | Changed path                                  | Run sections |
 | --------------------------------------------- | ------------ |
@@ -36,22 +34,20 @@ either side. If the caller told you which layers are in scope, trust it.
 
 ## Step 2 — Mechanical checks before reading
 
-These are greps, not judgement. Run them first — they are near-free and catch
+These are text searches, not judgement. Run them first — they are near-free and catch
 the majority of real defects. Read code only for what survives.
 
-```bash
-# §1 stack conventions — any hit is a blocking finding
-grep -rnE "from ['\"]react['\"]" src/app/
-grep -rnE "\b(useState|useEffect|useMemo|useCallback|useRef|useContext)\(" src/app/
-grep -rnE "zustand|redux|createContext.*store" src/app/
-grep -rn "import.meta.env" src/app/ --include=*.tsx   # should be config-only
+| Section | Search (regular expression) | In | Expected |
+| --- | --- | --- | --- |
+| 1 | `from ['"]react['"]` | `src/app/` | No match |
+| 1 | `\b(useState\|useEffect\|useMemo\|useCallback\|useRef\|useContext)\(` | `src/app/ui/` | No match |
+| 1 | `zustand\|redux` | `src/app/` | No match |
+| 1 | `import\.meta\.env` | `src/app/ui/` | No match, config only |
+| 2 | the changed message `type` | `src/app/types/`, `src/index.ts`, `src/bridges/` | A match for each of the four points |
+| 3 | `await\s+penpot\.localStorage` | `src/` | No match |
 
-# §2 contract completeness — for each changed TYPE, all four must return a hit
-grep -rn "MESSAGE_TYPE" src/app/types/ src/index.ts src/bridges/
-
-# §3 Penpot storage misuse — await on a sync API
-grep -rnE "await\s+penpot\.localStorage" src/
-```
+In a table the `\|` is an escaped `|`: search with a plain `|`. Any match in
+section 1 or 3 is a blocking finding.
 
 ## Step 3 — Sections
 
@@ -59,7 +55,7 @@ Report only real findings. No filler.
 
 ### 1. Stack conventions (blocking)
 
-Greps above, plus: `WithConfig` / `WithTranslation` composed correctly; no
+Searches above, plus: `WithConfig` / `WithTranslation` composed correctly; no
 hardcoded user-facing strings (Tolgee in UI, `createI18n()` in Canvas, never
 mixed); no new component duplicating an existing `@unoff/ui` export.
 
@@ -96,8 +92,8 @@ no-op: report it as blocking, naming the missing point.
 
 - [ ] Verified against both builds (`IS_PLUGIN=true` IIFE, default single HTML)
 - [ ] `excludeUnwantedCssPlugin` not defeated by a static cross-platform CSS import
-- [ ] New env vars declared everywhere needed (Vite, `.env`, CI)
-- [ ] Lint and Vitest pass; new logic has a test where the codebase has precedent
+- [ ] New env vars declared everywhere needed (Vite, local environment, CI)
+- [ ] Lint and unit tests pass; new logic has a test where the codebase has precedent
 
 ### 7. Accessibility
 

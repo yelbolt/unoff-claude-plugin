@@ -9,7 +9,7 @@ Entry point: [implement-design.md](../implement-design.md) for workflow-agnostic
 
 ## Prerequisites
 
-- A Penpot MCP server already connected to the session, with its companion plugin open in Penpot. This skill does not install or configure it: the user sets it up by following Penpot's own guide ([Penpot MCP Server](https://github.com/penpot/penpot/tree/develop/mcp)). If no Penpot MCP tools are available, stop and ask the user to connect one.
+- A Penpot MCP server already connected to the session, with its companion plugin open in Penpot. The user sets it up by following Penpot's own guide ([Penpot MCP Server](https://github.com/penpot/penpot/tree/develop/mcp)). If no Penpot MCP tools are available, stop and ask the user to connect one.
 - User has the target frame/component **selected** in Penpot
 
 ## How It Works

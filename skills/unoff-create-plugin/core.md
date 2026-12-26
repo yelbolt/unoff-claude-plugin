@@ -11,7 +11,7 @@ Load this once per task, before any layer file.
 Never contradict these. They are the most common source of broken implementations.
 
 - **Preact**, not React — import from `preact` / `preact/compat`. The 3-level
-  alias (Vite, TSConfig, npm) exists only for third-party libraries.
+  alias (Vite, TSConfig, package) exists only for third-party libraries.
 - **Nanostores**, not Zustand/Redux — `atom` from `nanostores` +
   `@nanostores/preact`, `$prefix` convention.
 - **PureComponent classes**, not function components with hooks — composed with

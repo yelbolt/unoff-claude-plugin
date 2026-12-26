@@ -151,8 +151,8 @@ on the Canvas side:
 | Minor version changed          | `DISPLAY_ANNOUNCEMENTS_NOTIFICATION` |
 
 **The Notion key stays out of production builds.** Vite embeds every `VITE_*`
-variable in the bundle, so the key is set in `.env.local` for local development
-only. In production it is a secret of the worker, and `buildHeaders()` returns `{}`.
+variable in the bundle, so the key is set only in the local environment file, for development.
+In production it is a secret of the worker, and `buildHeaders()` returns `{}`.
 When the header is sent, the worker must answer the CORS preflight and allow
 `Authorization`.
 

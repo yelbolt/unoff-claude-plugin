@@ -42,7 +42,7 @@ layer.
 | File                                                     | Load when                                                     |
 | -------------------------------------------------------- | ------------------------------------------------------------- |
 | [ui/component-library.md](./ui/component-library.md)     | Choosing an `@unoff/ui` component — **routes to detail files** |
-| [ui/component-mapping.md](./ui/component-mapping.md)     | Design spec → exact npm export                                |
+| [ui/component-mapping.md](./ui/component-mapping.md)     | Design spec → exact `@unoff/ui` export                                |
 | [ui/component-patterns.md](./ui/component-patterns.md)   | Writing a component, HOCs, Canvas→UI handling                 |
 | [ui/types-system.md](./ui/types-system.md)               | New types, `BaseProps`, unions, contexts, modals, events      |
 | [ui/state-management.md](./ui/state-management.md)       | Nanostore atoms, user prefs, Canvas↔UI sync                   |

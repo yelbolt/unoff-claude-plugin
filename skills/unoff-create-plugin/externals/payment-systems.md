@@ -138,11 +138,12 @@ Uses the Lemon Squeezy REST API via a CORS proxy worker. The user enters a licen
 
 ### Environment Variables
 
-```env
-# .env.local
-VITE_LEMONSQUEEZY_URL='https://api.lemonsqueezy.com/v1'
-VITE_CORS_WORKER_URL='https://cors.your-worker.workers.dev'
-```
+Two addresses, set in the local environment file:
+
+| Variable | Value |
+|---|---|
+| `VITE_LEMONSQUEEZY_URL` | Lemon Squeezy API address, version 1 |
+| `VITE_CORS_WORKER_URL` | Address of your deployed CORS worker |
 
 ### Files
 
@@ -207,7 +208,7 @@ UI: user clicks "Remove license"
 ### Activation Checklist
 
 - [ ] `"payments"` is **removed** from `manifest.json` permissions (not needed)
-- [ ] `VITE_LEMONSQUEEZY_URL` and `VITE_CORS_WORKER_URL` are set in `.env.local`
+- [ ] `VITE_LEMONSQUEEZY_URL` and `VITE_CORS_WORKER_URL` are set in the local environment file
 - [ ] `globalConfig.urls.storeApiUrl` is set (reads from `VITE_LEMONSQUEEZY_URL`)
 - [ ] `globalConfig.plan.isProEnabled` is `true`
 - [ ] A UI component exists to collect and submit the license key

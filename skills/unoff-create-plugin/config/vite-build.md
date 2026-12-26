@@ -11,20 +11,24 @@ Both builds are orchestrated from a single `vite.config.ts` with the `IS_PLUGIN`
 
 ## Build Commands
 
-| Script | Command | Purpose |
+Three scripts in `package.json` run Vite, each time with the mode as an option:
+
+| Script | Mode | Targets |
 |---|---|---|
-| `build` | `cross-env npx vite build --mode development & cross-env IS_PLUGIN=true npx vite build --mode development` | Dev build (parallel, both targets) |
-| `build:prod` | `cross-env npx vite build --mode production && cross-env IS_PLUGIN=true npx vite build --mode production` | Prod build (sequential, both targets) |
-| `start:dev` | `npm run build & vite preview` | Dev build + preview server |
+| `build` | development | UI and Canvas, in parallel |
+| `build:prod` | production | UI, then Canvas |
+| `start:dev` | development | Runs `build`, then the preview server |
+
+The Canvas target is the same build with `IS_PLUGIN=true` set in its environment.
 
 `typecheck` / `lint` / `format` scripts and their rule config are in [code-quality.md](./code-quality.md).
 
 ### Build Flow
 
 ```
-npm run build:prod
-  ├── vite build --mode production        → dist/index.html  (UI)
-  └── IS_PLUGIN=true vite build --mode production → dist/plugin.js   (Canvas)
+build:prod
+  ├── IS_PLUGIN not set  → dist/index.html  (UI)
+  └── IS_PLUGIN=true     → dist/plugin.js   (Canvas)
 
 manifest.json references:
   "main": "./dist/plugin.js"
@@ -124,7 +128,6 @@ plugins: [
         sentryVitePlugin({
           org: 'yelbolt',
           project: 'ui-color-palette',
-          authToken: env.SENTRY_AUTH_TOKEN,
           sourcemaps: {
             assets: './dist/**',
             filesToDeleteAfterUpload: isDev ? undefined : '**/*.map',
@@ -142,6 +145,7 @@ plugins: [
 ]
 ```
 
+- Also takes the `authToken` option, read from the build environment. It is never shipped to users and never written in a file
 - Uploads source maps to Sentry for error deobfuscation
 - Deletes `.map` files after upload (not shipped to users)
 - Creates a release tagged with the app version
@@ -205,14 +209,9 @@ Combined with `tsconfig.json` paths:
 }
 ```
 
-And `package.json` dependency aliasing:
+And `package.json` aliases the `react` and `react-dom` dependencies to `@preact/compat`.
 
-```json
-"react": "npm:@preact/compat",
-"react-dom": "npm:@preact/compat"
-```
-
-**Three-layer aliasing** (Vite resolve + TSConfig paths + npm alias) ensures React-compatible libraries like `@sentry/react` and `@tolgee/react` transparently use Preact.
+**Three-layer aliasing** (Vite resolve + TSConfig paths + package alias) ensures React-compatible libraries like `@sentry/react` and `@tolgee/react` transparently use Preact.
 
 ## Build Settings
 
@@ -272,13 +271,7 @@ preview: {
 
 ### Compile-Time
 
-```typescript
-define: {
-  __APP_VERSION__: JSON.stringify(process.env.npm_package_version),
-},
-```
-
-`__APP_VERSION__` is replaced at build time with the version from `package.json`.
+The `define` option replaces `__APP_VERSION__` at build time with the version from `package.json`.
 
 ### Runtime (via loadEnv)
 
@@ -286,17 +279,9 @@ define: {
 const env = loadEnv(mode, process.cwd(), '')
 ```
 
-Variables prefixed with `VITE_` are exposed to client code via `import.meta.env`:
-
-| Variable | Used in |
-|---|---|
-| `VITE_SUPABASE_ANON_KEY` | Supabase client init |
-| `VITE_SENTRY_DSN` | Sentry init |
-| `VITE_MIXPANEL_TOKEN` | Mixpanel init |
-| `VITE_TOLGEE_URL` | Tolgee init |
-| `VITE_TOLGEE_API_KEY` | Tolgee API key |
-| `VITE_APP_VERSION` | Sentry release name |
-| `SENTRY_AUTH_TOKEN` | Sentry plugin (build-time only, not shipped) |
+Variables prefixed with `VITE_` are exposed to client code via `import.meta.env`, and are
+therefore readable by users. They are listed in
+[global-config.md](./global-config.md#environment-variables).
 
 ### Type Declarations
 
@@ -338,7 +323,7 @@ declare module '*.gif' { const value: string; export = value }
 Key fields:
 - `editorType` — Must match the `Editor` type in `app.ts`
 - `capabilities` — `inspect` enables Dev Mode, `vscode` enables VS Code extension
-- `permissions` — `payments` for LemonSqueezy, `currentuser` for identity
+- `permissions` — `payments` for `figma.payments` (not needed with Lemon Squeezy), `currentuser` for identity
 - `documentAccess: "dynamic-page"` — Access current page only (performance)
 - `networkAccess.allowedDomains` — Whitelist for external service calls
 

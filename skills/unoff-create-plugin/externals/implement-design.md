@@ -30,7 +30,7 @@ Both platforms should have an established design system / component library (pre
 
 The designs use the external `@unoff/ui` library. On Figma it's connected via embedded documentation in component descriptions (props, variants, accessibility, Storybook links). On Penpot, mapping is manual — match shape names to the library by the same naming convention.
 
-> Full Figma name → npm export → Storybook URL table: [ui/component-mapping.md](../ui/component-mapping.md)
+> Full Figma name → `@unoff/ui` export → Storybook URL table: [ui/component-mapping.md](../ui/component-mapping.md)
 
 1. Read the component description (Figma) or match the shape name (Penpot) to find the `@unoff/ui` export
 2. Configure it using the documented props/variants; consult Storybook (https://ui.unoff.dev) for edge cases

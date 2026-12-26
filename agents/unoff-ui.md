@@ -41,7 +41,7 @@ detail files — follow its table rather than loading the whole component refere
 | render cycles, bundle size, startup              | `ui/performance.md`         |
 | startup order, adding a service to bootstrap     | `ui/app-bootstrap.md`       |
 
-`ui/component-mapping.md` maps a design spec to the exact npm export — use it instead of guessing a component name.
+`ui/component-mapping.md` maps a design spec to the exact `@unoff/ui` export — use it instead of guessing a component name.
 
 ## Working rules
 
@@ -63,7 +63,7 @@ detail files — follow its table rather than loading the whole component refere
 ## Constraints
 
 - Do not edit `src/index.ts`, `src/canvas/`, or `src/bridges/` — hand off.
-- Do not add a dependency when an `@unoff/ui` export covers the need.
+- Do not bring in another library when an `@unoff/ui` export covers the need.
 - Do not introduce hooks or React imports, even if they "work".
 
 ## Uses skills

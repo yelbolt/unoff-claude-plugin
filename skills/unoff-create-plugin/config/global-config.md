@@ -187,7 +187,7 @@ All external URLs centralized (20+ entries):
 
 ```typescript
 urls: {
-  // Service endpoints (from .env)
+  // Service endpoints (from the environment)
   authWorkerUrl: import.meta.env.VITE_AUTH_WORKER_URL,
   announcementsWorkerUrl: import.meta.env.VITE_ANNOUNCEMENTS_WORKER_URL,
   corsWorkerUrl: import.meta.env.VITE_CORS_WORKER_URL,
@@ -216,7 +216,7 @@ urls: {
 }
 ```
 
-Service URLs use environment variables (`.env` file). Public URLs are hardcoded with template placeholders.
+Service URLs use environment variables. Public URLs are hardcoded with template placeholders.
 
 ### versions
 
@@ -267,7 +267,7 @@ fees: {
 
 ## Environment Variables
 
-Config values sourced from `.env`:
+Config values sourced from the environment:
 
 | Variable | Used In | Purpose |
 |----------|---------|---------|

@@ -1,6 +1,6 @@
 ---
 name: component-mapping
-description: Reference table mapping Figma component library names to @unoff/ui npm exports and their Storybook stories. Use when looking up which npm component corresponds to a Figma component, when navigating Storybook documentation, or when translating a Figma spec into code imports. Companion to implement-design and component-library skills.
+description: Reference table mapping Figma component library names to @unoff/ui exports and their Storybook stories. Use when looking up which component corresponds to a Figma component, when navigating Storybook documentation, or when translating a Figma spec into code imports. Companion to implement-design and component-library skills.
 ---
 
 # Component Mapping — Figma ↔ @unoff/ui ↔ Storybook
@@ -14,7 +14,7 @@ IDs in the tables:
 | Surface       | Address                                                                        |
 | ------------- | ------------------------------------------------------------------------------ |
 | Figma library | `https://www.figma.com/design/RDBmy7x5HfkZHpafVqHNWQ/Unoff-v0.1?node-id={Node ID}` |
-| npm package   | `@unoff/ui`                                                                    |
+| Package       | `@unoff/ui`                                                                    |
 | Storybook docs | `https://ui.unoff.dev/?path=/docs/{Storybook ID}--documentation`              |
 | Storybook story | `https://ui.unoff.dev/?path=/story/{Storybook ID}--{Key Story}`              |
 
@@ -40,7 +40,7 @@ Components in Figma may carry a status suffix:
 
 ## Foundations
 
-| Figma Name | npm Export | Storybook ID | Node ID |
+| Figma Name | Export | Storybook ID | Node ID |
 | --- | --- | --- | --- |
 | Colors | _(design tokens — no React component)_ | `foundations-colors-figma` | `3215-235686` |
 | Texts | `texts` (utility object from `@unoff/ui`) | `foundations-text` | `3004-1903` |
@@ -59,7 +59,7 @@ Storybook stories for `Icon`:
 
 ### Actions
 
-| Figma Name | npm Export | Storybook ID | Key Stories | Node ID |
+| Figma Name | Export | Storybook ID | Key Stories | Node ID |
 | --- | --- | --- | --- | --- |
 | Accordion | `Accordion` | `components-actions-accordion` | `expand-collapse-input` | `1018-540` |
 | Button | `Button` | `components-actions-button` | `primary`, `secondary`, `tertiary`, `destructive`, `alternative`, `icon` | `1018-526` |
@@ -70,7 +70,7 @@ Storybook stories for `Icon`:
 
 ### Assets
 
-| Figma Name | npm Export | Storybook ID | Key Stories | Node ID |
+| Figma Name | Export | Storybook ID | Key Stories | Node ID |
 | --- | --- | --- | --- | --- |
 | Avatar | `Avatar` | `components-assets-avatar` | `defined-user`, `undefined-user` | `1018-533` |
 | Section Title | `SectionTitle` | `components-assets-section-title` | `title-with-helper` | `3246-190131` |
@@ -78,7 +78,7 @@ Storybook stories for `Icon`:
 
 ### Dialogs
 
-| Figma Name | npm Export | Storybook ID | Key Stories | Node ID |
+| Figma Name | Export | Storybook ID | Key Stories | Node ID |
 | --- | --- | --- | --- | --- |
 | Message | `Message` | `components-dialogs-message` | `simple-message`, `message-ticker` | `3257-5563` |
 | Notification | `Notification` | `components-dialogs-notification` | `single-message`, `multiple-messages` | `3260-5687` |
@@ -86,7 +86,7 @@ Storybook stories for `Icon`:
 
 ### Inputs
 
-| Figma Name | npm Export | Storybook ID | Key Stories | Node ID |
+| Figma Name | Export | Storybook ID | Key Stories | Node ID |
 | --- | --- | --- | --- | --- |
 | Dropdown | `Dropdown` | `components-inputs-dropdown` | `single-selection`, `many-options-selection`, `multiple-selection` | `1018-529` |
 | Dropzone | `Dropzone` | `components-inputs-dropzone` | `image-drop-box` | `3264-25299` |
@@ -98,7 +98,7 @@ Storybook stories for `Icon`:
 
 ### Lists
 
-| Figma Name | npm Export | Storybook ID | Key Stories | Node ID |
+| Figma Name | Export | Storybook ID | Key Stories | Node ID |
 | --- | --- | --- | --- | --- |
 | Actions Item | `ActionsItem` | `components-lists-actions-item` | `single-action`, `several-actions`, `without-action-nor-thumbnail` | `3521-3669` |
 | Actions List | `ActionsList` | `components-lists-actions-list` | `four-options-list`, `four-options-list-with-separator`, `four-options-list-in-groups`, `long-list-with-scroll` | `1018-532` |
@@ -111,7 +111,7 @@ Storybook stories for `Icon`:
 
 ### Tags
 
-| Figma Name | npm Export | Storybook ID | Key Stories | Node ID |
+| Figma Name | Export | Storybook ID | Key Stories | Node ID |
 | --- | --- | --- | --- | --- |
 | Chip | `Chip` | `components-tags-chip` | `new`, `pro`, `score` | `1018-531` |
 | Tooltip | `Tooltip` | `components-tags-tooltip` | `single-line-bottom`, `single-line-top`, `multi-line-bottom`, `multi-line-top`, `with-image`, `long-text` | `3265-47830` |
@@ -124,7 +124,7 @@ Patterns are **composed components** — they wrap and orchestrate atomic compon
 
 ### Dialogs
 
-| Figma Name | npm Export | Storybook ID | Key Stories | Node ID |
+| Figma Name | Export | Storybook ID | Key Stories | Node ID |
 | --- | --- | --- | --- | --- |
 | Consent _(TbC)_ | `Consent`, `ConsentConfiguration` | `patterns-dialogs-consent` | `single-vendor`, `several-vendors` | `3266-67452` |
 | Dialog | `Dialog` | `patterns-dialogs-dialog` | `single-message`, `multiple-message`, `form`, `delete-dialog`, `loading-dialog`, `dialog-on-error` | `3266-67453` |
@@ -133,7 +133,7 @@ Patterns are **composed components** — they wrap and orchestrate atomic compon
 
 Slots are structural layout patterns — they define where content goes, not what the content is.
 
-| Figma Name | npm Export | Storybook ID | Key Stories | Node ID |
+| Figma Name | Export | Storybook ID | Key Stories | Node ID |
 | --- | --- | --- | --- | --- |
 | Bar _(DdD)_ | `Bar` | `patterns-slots-bar` | `default`, `truncate-left`, `truncate-right`, `truncate-solo`, `truncate-both` | `3266-67454` |
 | Drawer _(TbC)_ | `Drawer` | `patterns-slots-drawer` | `default` | `3543-4195` |

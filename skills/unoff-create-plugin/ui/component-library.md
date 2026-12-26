@@ -1,6 +1,6 @@
 ---
 name: component-library
-description: Entry point for @unoff/ui — installation, Core Imports, and the FeatureStatus/isBlocked permission pattern, plus a routing table to per-family component detail files (actions, forms, layout, feedback, css-classes). Use when building UI, choosing the right component, or understanding permission gating.
+description: Entry point for @unoff/ui — core imports and the FeatureStatus/isBlocked permission pattern, plus a routing table to per-family component detail files (actions, forms, layout, feedback, css-classes). Use when building UI, choosing the right component, or understanding permission gating.
 ---
 
 # UI Component Library (@unoff/ui)
@@ -13,11 +13,7 @@ The plugin uses `@unoff/ui` as its primary UI component library — pre-built, s
 
 **Local source**: The full library source (components, types, styles) is available locally in `node_modules/@unoff/ui/`. Consult the `.d.ts` type definitions there to verify prop names, types, and signatures when this reference or Storybook is insufficient.
 
-## Installation
-
-```bash
-npm install @unoff/ui @unoff/utils
-```
+Both packages are already dependencies of the plugin templates.
 
 ## Core Imports
 
@@ -71,7 +67,7 @@ The per-component prop reference (65% of this skill's content) lives in grouped 
 | [components/feedback.md](./components/feedback.md) | `Icon`, `Tooltip`, `Dialog`, `Chip`, `IconChip`, `SemanticMessage`, `Notification` | Building modals, toasts, tooltips, or status messages |
 | [components/css-classes.md](./components/css-classes.md) | `layouts`, `texts` CSS modules | Styling with unoff-ui's CSS modules instead of custom CSS |
 
-To go the other direction — from a Figma component name to its npm export — use [component-mapping.md](./component-mapping.md) instead; it is the canonical Figma ↔ npm ↔ Storybook lookup table.
+To go the other direction — from a Figma component name to its `@unoff/ui` export — use [component-mapping.md](./component-mapping.md) instead; it is the canonical Figma ↔ `@unoff/ui` ↔ Storybook lookup table.
 
 ## FeatureStatus — Permission Management
 

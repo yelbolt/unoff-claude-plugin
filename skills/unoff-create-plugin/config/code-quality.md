@@ -13,13 +13,11 @@ The plugin template does not currently include a test runner or test files. Code
 
 ### Available Scripts
 
-```json
-{
-  "typecheck": "npx tsc --noEmit",
-  "lint": "npx eslint ./src/** --fix --ext .ts,.tsx .",
-  "format": "npx prettier './src' --write"
-}
-```
+| Script | Does |
+|---|---|
+| `typecheck` | Checks types with the TypeScript compiler, without emitting files |
+| `lint` | Runs ESLint on `src` and fixes what it can |
+| `format` | Formats `src` with Prettier |
 
 ### TypeScript Strict Mode
 
@@ -62,11 +60,9 @@ Key formatting rules from `.prettierrc.json`:
 
 ### Vitest (Recommended)
 
-Vitest is the natural choice — it shares the Vite config, supports TypeScript natively, and has a fast execution speed:
+Vitest is the natural choice — it shares the Vite config, supports TypeScript natively, and has a fast execution speed.
 
-```bash
-npm install -D vitest @testing-library/preact @testing-library/jest-dom jsdom
-```
+It needs these development dependencies: `vitest`, `@testing-library/preact`, `@testing-library/jest-dom` and `jsdom`.
 
 #### vitest.config.ts
 
@@ -98,17 +94,9 @@ export default defineConfig({
 })
 ```
 
-#### package.json script
+#### package.json scripts
 
-```json
-{
-  "scripts": {
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage"
-  }
-}
-```
+Add a `test` script for a single Vitest run, `test:watch` for watch mode, and `test:coverage` for a run with coverage.
 
 ## What to Test
 
@@ -374,21 +362,12 @@ Convention: Place `__tests__/` directories co-located with the source files they
 
 ## CI/CD Integration
 
-Recommended quality gates in order:
+Recommended quality gates, as `package.json` scripts, in order:
 
-```bash
-# 1. Type checking
-npm run typecheck
-
-# 2. Linting
-npm run lint
-
-# 3. Tests (once added)
-npm test
-
-# 4. Build
-npm run build:prod
-```
+1. `typecheck`
+2. `lint`
+3. `test` (once added)
+4. `build:prod`
 
 ## Best Practices
 

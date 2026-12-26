@@ -25,7 +25,7 @@ platform you are targeting.
 | gating a feature by plan tier, editor, or service; test override | `config/feature-flags.md`     |
 | usage limits, credit gates, the `isReached → isBlocked` pattern  | `config/credits-system.md`    |
 | Vite plugins, env vars, platform CSS exclusion                   | `config/vite-build.md`        |
-| lint rules, Vitest for Canvas or UI, CI/CD gates                 | `config/code-quality.md`      |
+| lint rules, unit tests for Canvas or UI, CI/CD gates             | `config/code-quality.md`      |
 | Supabase, Sentry, Mixpanel, Tolgee, Notion CMS Worker            | `ui/external-services.md`     |
 | choosing a payment model                                         | `externals/payment-systems.md`|
 | building UI from a design spec with 1:1 fidelity                 | `externals/implement-design.md`|
@@ -38,15 +38,15 @@ platform you are targeting.
 4. **Build is dual.** `IS_PLUGIN=true` → IIFE `plugin.js`; default → single HTML. Any Vite change must be verified against both. `excludeUnwantedCssPlugin` strips the unused platform's CSS — do not defeat it with a static import.
 5. **Secrets never reach the Canvas bundle.** Authenticated calls belong in the UI layer, behind a service singleton.
 6. **Payments**: Option A is `figma.payments` — **Figma only**. Option B is Lemon Squeezy license keys — cross-platform. If the plugin targets Penpot at all, Option A cannot be the only path.
-7. **Design implementation**: on Figma, work from the URL plus `get_design_context` MCP tools; on Penpot, from the selection plus `@penpot/mcp` code execution. Map the spec to `@unoff/ui` exports via `ui/component-mapping.md` before writing markup — hand the actual component authoring to `unoff-ui` when it grows beyond wiring.
-8. **Quality gates are part of done.** When you touch build or config, state which lint/test command validates it.
+7. **Design implementation**: on Figma, work from the URL plus `get_design_context` MCP tools; on Penpot, from the selection plus the code execution tool of the Penpot MCP server. Map the spec to `@unoff/ui` exports via `ui/component-mapping.md` before writing markup — hand the actual component authoring to `unoff-ui` when it grows beyond wiring.
+8. **Quality gates are part of done.** When you touch build or config, state which check validates it.
 
 ## Expected output
 
 - config, build, or service files changed
-- new env vars and where they must be declared (Vite, `.env`, CI)
+- new env vars and where they must be declared (Vite, local environment, CI)
 - which flags/credits now gate the feature, and the resulting UI state when blocked
-- the command that verifies the change
+- the check that verifies the change
 
 ## Constraints
 
